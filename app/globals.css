@@ -1,26 +1,383 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ───────────────────────── Tokens ───────────────────────── */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f4ef;
+  --bg-elevated: #fbfaf7;
+  --fg: #191816;
+  --muted: #6f6b63;
+  --faint: #a29d93;
+  --line: color-mix(in oklab, var(--fg) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--fg) 22%, transparent);
+  --accent: oklch(0.6 0.15 42);
+  --accent-soft: oklch(0.86 0.07 55);
+  --glow-a: oklch(0.82 0.1 55);
+  --glow-b: oklch(0.85 0.06 300);
+  --grain-opacity: 0.045;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0e0e0d;
+    --bg-elevated: #161614;
+    --fg: #edebe6;
+    --muted: #9a968d;
+    --faint: #6b675f;
+    --line: color-mix(in oklab, var(--fg) 10%, transparent);
+    --line-strong: color-mix(in oklab, var(--fg) 24%, transparent);
+    --accent: oklch(0.74 0.13 48);
+    --accent-soft: oklch(0.42 0.08 45);
+    --glow-a: oklch(0.45 0.1 45);
+    --glow-b: oklch(0.38 0.08 290);
+    --grain-opacity: 0.06;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-soft: var(--ease-out);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Paper grain over everything — barely there, but it softens flat colour. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+
+@utility shell {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Underline that draws itself in from the left on hover. */
+@utility u-link {
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px
+      no-repeat;
+  padding-bottom: 2px;
+  transition:
+    background-size 0.6s var(--ease-out),
+    color 0.3s ease;
+
+  &:hover {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+}
+
+/* ───────────────────────── Motion ───────────────────────── */
+
+/* Hero letters rise out of a mask on first paint. */
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(4%, -6%, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-5%, 3%, 0) scale(0.96);
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+.rise {
+  display: inline-block;
+  animation: rise 1.2s var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 55ms);
+}
+
+.fade-up {
+  animation: fade-up 1.1s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.fade-down {
+  animation: fade-down 0.9s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.drift {
+  animation: drift 22s var(--ease-in-out) infinite;
+}
+
+.scroll-cue {
+  animation: cue 2.4s var(--ease-in-out) infinite;
+}
+
+/* Scroll reveal: elements marked `data-reveal` start hidden only when JS can
+   reveal them, so content is never stuck invisible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 1s var(--ease-out),
+      translate 1s var(--ease-out),
+      filter 1s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 28px;
+    filter: blur(6px);
+  }
+}
+
+[data-reveal="1"] {
+  --reveal-delay: 90ms;
+}
+[data-reveal="2"] {
+  --reveal-delay: 180ms;
+}
+[data-reveal="3"] {
+  --reveal-delay: 270ms;
+}
+
+/* Thin reading-progress line, driven purely by scroll position. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Project covers */
+.cover {
+  background-size: 160% 160%;
+  background-position: 0% 0%;
+  transition: background-position 1.4s var(--ease-out);
+}
+.group:hover .cover {
+  background-position: 100% 100%;
+}
+.cover-doggopedia {
+  background-image:
+    radial-gradient(
+      circle at 20% 15%,
+      oklch(0.93 0.06 75) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      oklch(0.66 0.15 38) 0%,
+      transparent 60%
+    ),
+    linear-gradient(135deg, oklch(0.86 0.08 60), oklch(0.72 0.13 45));
+}
+.cover-ai-sight {
+  background-image:
+    radial-gradient(
+      circle at 80% 15%,
+      oklch(0.92 0.05 220) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 15% 90%,
+      oklch(0.55 0.14 285) 0%,
+      transparent 60%
+    ),
+    linear-gradient(135deg, oklch(0.82 0.07 260), oklch(0.62 0.12 290));
+}
+@media (prefers-color-scheme: dark) {
+  .cover-doggopedia,
+  .cover-ai-sight {
+    filter: saturate(0.85) brightness(0.82);
+  }
+}
+
+/* ───────────────────────── Page transitions ───────────────────────── */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: 200ms var(--ease-in-out) both vt-out;
+}
+::view-transition-new(.page-enter) {
+  animation: 520ms var(--ease-out) 120ms both vt-in;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-8px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(16px);
+  }
+}
+
+/* Keep the floating nav perfectly still while pages swap underneath it. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* ───────────────────────── Reduced motion ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise,
+  .fade-up,
+  .fade-down,
+  .drift,
+  .scroll-cue {
+    animation: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
