@@ -52,6 +52,7 @@ export const experience: ReadonlyArray<Job> = [
       "Helped develop a modern, in-house dashboard to replace Google's Looker Studio, reducing software costs while expanding functionality through new features such as enhanced multi banner support and custom data table integration.",
       "Contributed to bi-weekly production releases, supporting deployment coordination, blitz testing, and QA validation to ensure stable and reliable feature delivery.",
     ],
+    stack: ["TypeScript", "React", "PostgreSQL", "Node.js"],
   },
   {
     role: "Junior Software Developer",
