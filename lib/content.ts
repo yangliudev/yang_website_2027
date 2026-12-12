@@ -26,7 +26,33 @@ export const sections = [
 
 export type SectionId = (typeof sections)[number]["id"];
 
-export const experience = [
+type Job = {
+  role: string;
+  company: string;
+  href: string;
+  period: string;
+  /** Optional headline numbers, shown as a row of stat tiles. */
+  stats?: ReadonlyArray<{ value: string; label: string }>;
+  highlights: ReadonlyArray<string>;
+  /** Optional tech tags shown under the highlights. */
+  stack?: ReadonlyArray<string>;
+};
+
+/** Most recent first. */
+export const experience: ReadonlyArray<Job> = [
+  {
+    role: "Software Engineer",
+    company: "Alida",
+    href: "https://alida.com/",
+    period: "Sep 2025 — Present",
+    highlights: [
+      "Developed multiple new features for Alida’s Modern Report, including the ability for report duplication, upgrading report level CSV exports to a v2 version allowing users to export their report with custom filters, and adding widgets to support new question types such as Card Sort and MaxDiff. Resolved critical client reported issues and contributed to ongoing product stability.",
+      "Collaborated with cross-functional teams, particularly the Data Engineering team, to define API contracts, align integration requirements, and coordinate rollout strategies. Integrated their backend services, including Query Service, Catalog Service, and Orchestrator APIs.",
+      "Led technical spikes for upcoming epics, evaluating different solution approaches and documenting architectural recommendations. Presented findings to the team, created Jira tickets, and facilitated story pointing to align on implementation strategy and effort estimates.",
+      "Helped develop a modern, in-house dashboard to replace Google's Looker Studio, reducing software costs while expanding functionality through new features such as enhanced multi banner support and custom data table integration.",
+      "Contributed to bi-weekly production releases, supporting deployment coordination, blitz testing, and QA validation to ensure stable and reliable feature delivery.",
+    ],
+  },
   {
     role: "Junior Software Developer",
     company: "PhoneBox",
@@ -56,7 +82,7 @@ export const experience = [
       "SQL Server",
     ],
   },
-] as const;
+];
 
 export type ProjectSlug = "doggopedia" | "ai-sight";
 

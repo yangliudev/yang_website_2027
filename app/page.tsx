@@ -200,9 +200,9 @@ function Tags({ items, label }: { items: readonly string[]; label: string }) {
 
 function Experience() {
   return (
-    <div className="space-y-24">
+    <div className="divide-y divide-line">
       {experience.map((job) => (
-        <article key={job.company}>
+        <article key={job.company} className="py-20 first:pt-0 last:pb-0">
           <header
             data-reveal
             className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3"
@@ -216,26 +216,28 @@ function Experience() {
             <p className="font-mono text-xs text-muted">{job.period}</p>
           </header>
 
-          <dl
-            data-reveal="1"
-            className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3"
-          >
-            {job.stats.map((stat) => (
-              <div
-                key={stat.value}
-                className="flex flex-col-reverse justify-end gap-3 bg-bg-elevated p-6"
-              >
-                <dt className="text-sm leading-snug text-pretty text-muted">
-                  {stat.label}
-                </dt>
-                <dd className="font-serif text-5xl leading-none tracking-tight">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {job.stats && (
+            <dl
+              data-reveal="1"
+              className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3"
+            >
+              {job.stats.map((stat) => (
+                <div
+                  key={stat.value}
+                  className="flex flex-col-reverse justify-end gap-3 bg-bg-elevated p-6"
+                >
+                  <dt className="text-sm leading-snug text-pretty text-muted">
+                    {stat.label}
+                  </dt>
+                  <dd className="font-serif text-5xl leading-none tracking-tight">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
 
-          <ul className="mt-12 space-y-6">
+          <ul className={`${job.stats ? "mt-12" : "mt-10"} space-y-6`}>
             {job.highlights.map((item) => (
               <li
                 key={item}
@@ -248,9 +250,11 @@ function Experience() {
             ))}
           </ul>
 
-          <div data-reveal className="mt-10">
-            <Tags items={job.stack} label="Tech stack" />
-          </div>
+          {job.stack && (
+            <div data-reveal className="mt-10">
+              <Tags items={job.stack} label="Tech stack" />
+            </div>
+          )}
         </article>
       ))}
     </div>
